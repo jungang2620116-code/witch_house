@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>헨젤과 그레텔 : 마녀의 집 미션 탈출 부스</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'sans-serif'],
+                        serif: ['"Gowun Batang"', 'serif'],
+                        story: ['"Jua"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070c0a;
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(67, 23, 88, 0.58) 0%, transparent 55%),
+                radial-gradient(circle at 10% 35%, rgba(11, 61, 49, 0.52) 0%, transparent 50%),
+                radial-gradient(circle at 90% 72%, rgba(130, 50, 14, 0.28) 0%, transparent 50%),
+                linear-gradient(180deg, #070c0a 0%, #0c1714 50%, #130b19 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        #forest-particles {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .witch-cottage-card {
+            background: linear-gradient(165deg, rgba(18, 24, 32, 0.93) 0%, rgba(26, 15, 32, 0.96) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(253, 230, 138, 0.22);
+            box-shadow: 0 14px 36px -8px rgba(0, 0, 0, 0.88), inset 0 1px 1px rgba(255, 248, 235, 0.14);
+        }
+
+        .rainbow-candy-bar {
+            height: 5px;
+            background: repeating-linear-gradient(
+                -45deg,
+                #e11d48, #e11d48 12px,
+                #fff8eb 12px, #fff8eb 24px,
+                #f59e0b 24px, #f59e0b 36px,
+                #10b981 36px, #10b981 48px
+            );
+        }
+
+        .moonlight-glow {
+            text-shadow: 0 0 16px rgba(253, 230, 138, 0.45), 0 2px 10px rgba(0, 0, 0, 0.9);
+        }
+
+        .candy-title-shadow {
+            text-shadow: 0 3px 0 #5c1926, 0 6px 18px rgba(225, 29, 72, 0.55);
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float-slow {
+            animation: floatSlow 5.5s ease-in-out infinite;
+        }
+
+        @keyframes candleFlicker {
+            0%, 100% { opacity: 1; filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.75)); }
+            50% { opacity: 0.76; filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.35)); }
+        }
+        .animate-candle-flicker {
+            animation: candleFlicker 3s infinite alternate;
+        }
+
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shakeError 0.36s ease-in-out;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-rose-600 selection:text-white relative">
+
+    <!-- 배경 반딧불이 & 설탕 가루 캔버스 -->
+    <canvas id="forest-particles"></canvas>
+
+    <!-- 하단 밤숲 실루엣 SVG -->
+    <div class="fixed bottom-0 inset-x-0 pointer-events-none z-0 opacity-45 overflow-hidden">
+        <svg viewBox="0 0 1440 160" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-24 sm:h-36" preserveAspectRatio="none">
+            <path d="M0 160V110L40 80L70 105L110 55L150 100L200 45L245 95L295 65L340 110L400 40L455 100L515 60L570 105L640 35L700 100L765 70L825 110L895 45L955 103L1020 58L1080 105L1150 38L1210 100L1280 62L1340 108L1400 50L1440 95V160H0Z" fill="#04080a"/>
+            <path d="M0 160V130L60 100L105 128L165 85L220 125L280 95L345 132L415 80L480 130L550 98L615 132L685 88L750 130L825 100L895 132L970 84L1040 130L1115 98L1180 132L1255 86L1320 128L1395 98L1440 125V160H0Z" fill="#081417"/>
+        </svg>
+    </div>
+
+    <!-- 토스트 알림 컨테이너 -->
+    <div id="toast-container" class="fixed top-4 inset-x-0 mx-auto z-50 flex flex-col gap-2 pointer-events-none max-w-[660px] px-4"></div>
+
+    <!-- 상단 네비게이션 헤더 (세로 태블릿 기준 max-w-[660px] 중앙 정렬) -->
+    <header class="sticky top-0 z-30 bg-[#080b12]/90 backdrop-blur-lg border-b border-amber-200/15">
+        <div class="rainbow-candy-bar"></div>
+        <div class="max-w-[660px] mx-auto px-4 py-3 flex flex-col gap-2.5">
+            <!-- 상단 타이틀 라인 -->
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-600 via-rose-800 to-purple-950 flex items-center justify-center shadow-lg border border-amber-300/40 animate-float-slow shrink-0">
+                        <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none">
+                            <circle cx="18" cy="15" r="10" fill="#fff8eb" stroke="#e11d48" stroke-width="2.5"/>
+                            <path d="M18 5C22 5 25 8 25 12C25 16 21 19 17 19C14 19 12 17 12 14C12 12 14 10 16 10" stroke="#e11d48" stroke-width="2.5" stroke-linecap="round"/>
+                            <rect x="16.5" y="24" width="3" height="9" rx="1.5" fill="#fde68a"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[11px] font-bold tracking-wider text-amber-300 bg-emerald-950/90 px-2.5 py-0.5 rounded-full border border-emerald-500/35">
+                                <i class="fa-solid fa-sparkles text-[9px] mr-1"></i>미션 탈출 부스
+                            </span>
+                            <span class="text-[10px] font-bold tracking-wide text-rose-300 bg-rose-950/80 px-2.5 py-0.5 rounded-full border border-rose-500/35 inline-flex items-center gap-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse"></span>
+                                <span>탈출 예약 접수중</span>
+                            </span>
+                        </div>
+                        <h1 class="font-story text-xl sm:text-2xl text-amber-50 tracking-wide moonlight-glow mt-0.5">
+                            헨젤과 그레텔 : <span class="text-rose-400">마녀의 집</span>
+                        </h1>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 세로 화면 터치 최적화 화면 전환 탭 -->
+            <nav class="grid grid-cols-2 bg-black/60 p-1 rounded-2xl border border-amber-200/15">
+                <button type="button" id="tab-student" onclick="switchMode('student')" class="py-2.5 px-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 bg-gradient-to-r from-rose-700 via-rose-600 to-amber-600 text-white shadow-lg cursor-pointer">
+                    <i class="fa-solid fa-candy-cane"></i>
+                    <span>탐험대 예약 접수</span>
+                </button>
+                <button type="button" id="tab-admin" onclick="requestAdminMode()" class="py-2.5 px-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-300 hover:text-amber-200 cursor-pointer">
+                    <i id="admin-lock-icon" class="fa-solid fa-lock text-xs text-amber-400"></i>
+                    <span>마녀의 관리실</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠 영역 (세로 태블릿 최적화 단일 컬럼 max-w-[660px]) -->
+    <main class="relative z-10 max-w-[660px] mx-auto px-4 py-6 space-y-6">
+
+        <!-- ========================================== -->
+        <!-- 1. 학생 예약 접수 화면 (PORTRAIT SINGLE COL) -->
+        <!-- ========================================== -->
+        <section id="view-student" class="space-y-6">
+            
+            <!-- 상단 동화 포스터 배너 -->
+            <div class="witch-cottage-card rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+                <div class="relative z-10 flex flex-col items-center text-center gap-4">
+                    <!-- 녹아내리는 생크림 지붕 & 무지개 사탕 아치 과자의 집 일러스트 -->
+                    <div class="w-48 sm:w-52 animate-float-slow">
+                        <svg viewBox="0 0 240 190" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto drop-shadow-[0_12px_20px_rgba(0,0,0,0.85)]">
+                            <!-- 보름달 -->
+                            <circle cx="185" cy="42" r="24" fill="#fef3c7" fill-opacity="0.85"/>
+                            <circle cx="177" cy="36" r="20" fill="#17112b" fill-opacity="0.35"/>
+                            <!-- 굴뚝 -->
+                            <rect x="65" y="34" width="22" height="36" rx="3" fill="#78350f" stroke="#451a03" stroke-width="2"/>
+                            <path d="M62 34C62 30 90 30 90 34C90 39 84 42 82 47C80 41 75 40 72 45C69 40 62 39 62 34Z" fill="#fff8eb"/>
+                            <!-- 과자의 집 본체 -->
+                            <path d="M44 95L120 38L196 95V166C196 170.418 192.418 174 188 174H52C47.5817 174 44 170.418 44 166V95Z" fill="#92400e" stroke="#451a03" stroke-width="3"/>
+                            <!-- 벽면 사탕 장식 -->
+                            <circle cx="66" cy="115" r="5" fill="#f43f5e"/>
+                            <circle cx="66" cy="135" r="5" fill="#38bdf8"/>
+                            <circle cx="174" cy="115" r="5" fill="#fbbf24"/>
+                            <circle cx="174" cy="135" r="5" fill="#34d399"/>
+                            <!-- 깜빡이는 노란 창문 & 하트 장식 -->
+                            <g class="animate-candle-flicker">
+                                <rect x="57" y="146" width="20" height="18" rx="4" fill="#fbbf24" stroke="#451a03" stroke-width="2"/>
+                                <rect x="163" y="146" width="20" height="18" rx="4" fill="#fbbf24" stroke="#451a03" stroke-width="2"/>
+                                <path d="M120 79C120 79 110 72 110 66C110 62.5 113 60 116 60C118 60 120 61.5 120 63C120 61.5 122 60 124 60C127 60 130 62.5 130 66C130 72 120 79 120 79Z" fill="#fde047" stroke="#451a03" stroke-width="1.5"/>
+                            </g>
+                            <!-- 무지개 사탕 아치 입구 -->
+                            <path d="M88 174V132C88 114.327 102.327 100 120 100C137.673 100 152 114.327 152 132V174H88Z" fill="#2e1065" stroke="url(#candyArchGrad)" stroke-width="9"/>
+                            <path d="M97 174V133C97 120.297 107.297 110 120 110C132.703 110 143 120.297 143 133V174H97Z" fill="#4c1d95" stroke="#fde68a" stroke-width="2" stroke-dasharray="4 4"/>
+                            <!-- 녹아내리는 생크림 지붕 -->
+                            <path d="M26 102L120 28L214 102C217 105 214 112 208 111C203 110 201 118 196 118C191 118 189 107 183 107C177 107 175 121 169 121C163 121 161 104 155 104C149 104 146 115 141 115C136 115 133 96 120 96C107 96 104 115 99 115C94 115 91 104 85 104C79 104 77 121 71 121C65 121 63 107 57 107C51 107 49 118 44 118C39 118 37 110 32 111C26 112 23 105 26 102Z" fill="#fff8eb" stroke="#fde68a" stroke-width="2"/>
+                            <defs>
+                                <linearGradient id="candyArchGrad" x1="88" y1="100" x2="152" y2="174" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#f43f5e"/>
+                                    <stop offset="0.33" stop-color="#fbbf24"/>
+                                    <stop offset="0.66" stop-color="#10b981"/>
+                                    <stop offset="1" stop-color="#8b5cf6"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-purple-950/85 border border-purple-400/35 text-purple-200 text-xs font-serif">
+                            <i class="fa-solid fa-fire-flame-curved text-rose-400"></i>
+                            <span>마녀의 오븐이 달궈지기 전에 탈출하라</span>
+                        </div>
+                        <h2 class="font-story text-2xl sm:text-3xl text-rose-300 candy-title-shadow leading-snug">
+                            과자의 집에 갇힌 헨젤과 그레텔,<br>제한 시간 안에 비밀을 풀고 탈출하세요!
+                        </h2>
+                        <p class="text-slate-300 text-xs sm:text-sm leading-relaxed font-serif max-w-lg mx-auto">
+                            달콤한 향기에 속아 발을 들인 순간, 마녀의 오븐 문이 잠깁니다. 
+                            제한 시간 안에 단서를 찾아 과자의 집을 탈출하세요! <span class="text-amber-300 font-bold">(한 팀 최대 6명)</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 1: 입장 타임 선택 (세로 화면 최적 2x2 대형 카드) -->
+            <div class="witch-cottage-card rounded-3xl p-5 sm:p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 border-b border-amber-200/15 pb-3">
+                    <div>
+                        <h3 class="font-story text-xl sm:text-2xl text-amber-200 flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-full bg-gradient-to-br from-rose-600 to-amber-600 text-white text-sm flex items-center justify-center font-sans font-bold shadow">1</span>
+                            입장 타임 선택
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-1 pl-9">과자의 집 문이 열리는 타임을 고르세요 · 타임당 최대 12팀</p>
+                    </div>
+                </div>
+
+                <!-- 2x2 고정 버튼 그리드: 1타임, 2타임, 3타임, 4타임 (시간 표기 없음) -->
+                <div id="student-time-slots" class="grid grid-cols-2 gap-3.5 sm:gap-4 rounded-3xl transition-all">
+                    
+                    <!-- 1타임 버튼 -->
+                    <button type="button" id="slot-btn-1" onclick="selectStudentSlot(1)"
+                        class="witch-cottage-card text-left p-4 sm:p-5 rounded-3xl border border-amber-200/20 hover:border-amber-300/60 transition-all relative overflow-hidden flex flex-col justify-between cursor-pointer active:scale-[0.98]">
+                        <div class="flex items-start justify-between w-full mb-3">
+                            <div>
+                                <span id="slot-sub-1" class="text-[11px] font-serif text-slate-400">첫 번째 문 열림</span>
+                                <h4 class="font-story text-2xl sm:text-3xl text-amber-50 mt-0.5">1타임</h4>
+                            </div>
+                            <span id="slot-badge-1" class="px-2.5 py-1 rounded-full bg-emerald-950/90 text-emerald-300 border border-emerald-500/30 font-bold text-xs">
+                                잔여 12팀
+                            </span>
+                        </div>
+                        <div class="w-full pt-1">
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <span class="text-slate-400">탐험대 모집</span>
+                                <span id="slot-count-1" class="font-bold text-amber-200">0 / 12팀</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-black/70 rounded-full overflow-hidden p-0.5 border border-white/5">
+                                <div id="slot-bar-1" class="h-full rounded-full transition-all duration-500 bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </button>
+
+                    <!-- 2타임 버튼 -->
+                    <button type="button" id="slot-btn-2" onclick="selectStudentSlot(2)"
+                        class="witch-cottage-card text-left p-4 sm:p-5 rounded-3xl border border-amber-200/20 hover:border-amber-300/60 transition-all relative overflow-hidden flex flex-col justify-between cursor-pointer active:scale-[0.98]">
+                        <div class="flex items-start justify-between w-full mb-3">
+                            <div>
+                                <span id="slot-sub-2" class="text-[11px] font-serif text-slate-400">두 번째 문 열림</span>
+                                <h4 class="font-story text-2xl sm:text-3xl text-amber-50 mt-0.5">2타임</h4>
+                            </div>
+                            <span id="slot-badge-2" class="px-2.5 py-1 rounded-full bg-emerald-950/90 text-emerald-300 border border-emerald-500/30 font-bold text-xs">
+                                잔여 12팀
+                            </span>
+                        </div>
+                        <div class="w-full pt-1">
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <span class="text-slate-400">탐험대 모집</span>
+                                <span id="slot-count-2" class="font-bold text-amber-200">0 / 12팀</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-black/70 rounded-full overflow-hidden p-0.5 border border-white/5">
+                                <div id="slot-bar-2" class="h-full rounded-full transition-all duration-500 bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </button>
+
+                    <!-- 3타임 버튼 -->
+                    <button type="button" id="slot-btn-3" onclick="selectStudentSlot(3)"
+                        class="witch-cottage-card text-left p-4 sm:p-5 rounded-3xl border border-amber-200/20 hover:border-amber-300/60 transition-all relative overflow-hidden flex flex-col justify-between cursor-pointer active:scale-[0.98]">
+                        <div class="flex items-start justify-between w-full mb-3">
+                            <div>
+                                <span id="slot-sub-3" class="text-[11px] font-serif text-slate-400">세 번째 문 열림</span>
+                                <h4 class="font-story text-2xl sm:text-3xl text-amber-50 mt-0.5">3타임</h4>
+                            </div>
+                            <span id="slot-badge-3" class="px-2.5 py-1 rounded-full bg-emerald-950/90 text-emerald-300 border border-emerald-500/30 font-bold text-xs">
+                                잔여 12팀
+                            </span>
+                        </div>
+                        <div class="w-full pt-1">
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <span class="text-slate-400">탐험대 모집</span>
+                                <span id="slot-count-3" class="font-bold text-amber-200">0 / 12팀</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-black/70 rounded-full overflow-hidden p-0.5 border border-white/5">
+                                <div id="slot-bar-3" class="h-full rounded-full transition-all duration-500 bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </button>
+
+                    <!-- 4타임 버튼 -->
+                    <button type="button" id="slot-btn-4" onclick="selectStudentSlot(4)"
+                        class="witch-cottage-card text-left p-4 sm:p-5 rounded-3xl border border-amber-200/20 hover:border-amber-300/60 transition-all relative overflow-hidden flex flex-col justify-between cursor-pointer active:scale-[0.98]">
+                        <div class="flex items-start justify-between w-full mb-3">
+                            <div>
+                                <span id="slot-sub-4" class="text-[11px] font-serif text-slate-400">마지막 문 열림</span>
+                                <h4 class="font-story text-2xl sm:text-3xl text-amber-50 mt-0.5">4타임</h4>
+                            </div>
+                            <span id="slot-badge-4" class="px-2.5 py-1 rounded-full bg-emerald-950/90 text-emerald-300 border border-emerald-500/30 font-bold text-xs">
+                                잔여 12팀
+                            </span>
+                        </div>
+                        <div class="w-full pt-1">
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <span class="text-slate-400">탐험대 모집</span>
+                                <span id="slot-count-4" class="font-bold text-amber-200">0 / 12팀</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-black/70 rounded-full overflow-hidden p-0.5 border border-white/5">
+                                <div id="slot-bar-4" class="h-full rounded-full transition-all duration-500 bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </button>
+
+                </div>
+            </div>
+
+            <!-- STEP 2: 탐험대 출입 명부 작성 폼 -->
+            <form id="booking-form" novalidate onsubmit="handleBookingSubmit(event)" class="witch-cottage-card rounded-3xl p-5 sm:p-6 space-y-5">
+                <div class="border-b border-amber-200/15 pb-3">
+                    <h3 class="font-story text-xl sm:text-2xl text-amber-200 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-full bg-gradient-to-br from-rose-600 to-amber-600 text-white text-sm flex items-center justify-center font-sans font-bold shadow">2</span>
+                        탐험대 출입 명부 작성
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-1 pl-9">마녀의 오븐에 갇히기 전, 대표자와 탐험대 인원을 기록하세요</p>
+                </div>
+
+                <!-- 선택된 타임 확인 배너 -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">선택된 입장 타임</label>
+                    <div id="selected-slot-display" class="w-full px-4 py-3.5 rounded-2xl bg-black/60 border border-amber-400/40 text-amber-200 font-bold text-sm flex items-center justify-between">
+                        <span>위에서 입장할 타임을 먼저 선택해주세요</span>
+                        <i class="fa-solid fa-cookie text-amber-400"></i>
+                    </div>
+                </div>
+
+                <!-- 대표자 학년·반·번호 선택 (1~2학년 / 1~14반 / 1~35번) -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">
+                        대표자 학년 · 반 · 번호 <span class="text-rose-400">*</span>
+                    </label>
+                    <div id="student-id-group" class="grid grid-cols-3 gap-2.5">
+                        <div class="relative">
+                            <select id="input-grade"
+                                class="w-full px-3.5 py-3.5 bg-black/60 border border-amber-200/25 rounded-2xl text-white focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-colors text-sm font-bold appearance-none cursor-pointer">
+                                <option value="" selected>학년 선택</option>
+                                <option value="1">1학년</option>
+                                <option value="2">2학년</option>
+                            </select>
+                            <span class="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-amber-300/75 text-xs">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </span>
+                        </div>
+                        <div class="relative">
+                            <select id="input-class"
+                                class="w-full px-3.5 py-3.5 bg-black/60 border border-amber-200/25 rounded-2xl text-white focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-colors text-sm font-bold appearance-none cursor-pointer">
+                                <option value="" selected>반 선택</option>
+                                <option value="1">1반</option>
+                                <option value="2">2반</option>
+                                <option value="3">3반</option>
+                                <option value="4">4반</option>
+                                <option value="5">5반</option>
+                                <option value="6">6반</option>
+                                <option value="7">7반</option>
+                                <option value="8">8반</option>
+                                <option value="9">9반</option>
+                                <option value="10">10반</option>
+                                <option value="11">11반</option>
+                                <option value="12">12반</option>
+                                <option value="13">13반</option>
+                                <option value="14">14반</option>
+                            </select>
+                            <span class="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-amber-300/75 text-xs">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </span>
+                        </div>
+                        <div class="relative">
+                            <select id="input-student-num"
+                                class="w-full px-3.5 py-3.5 bg-black/60 border border-amber-200/25 rounded-2xl text-white focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-colors text-sm font-bold appearance-none cursor-pointer">
+                                <option value="" selected>번호 선택</option>
+                                <option value="1">1번</option>
+                                <option value="2">2번</option>
+                                <option value="3">3번</option>
+                                <option value="4">4번</option>
+                                <option value="5">5번</option>
+                                <option value="6">6번</option>
+                                <option value="7">7번</option>
+                                <option value="8">8번</option>
+                                <option value="9">9번</option>
+                                <option value="10">10번</option>
+                                <option value="11">11번</option>
+                                <option value="12">12번</option>
+                                <option value="13">13번</option>
+                                <option value="14">14번</option>
+                                <option value="15">15번</option>
+                                <option value="16">16번</option>
+                                <option value="17">17번</option>
+                                <option value="18">18번</option>
+                                <option value="19">19번</option>
+                                <option value="20">20번</option>
+                                <option value="21">21번</option>
+                                <option value="22">22번</option>
+                                <option value="23">23번</option>
+                                <option value="24">24번</option>
+                                <option value="25">25번</option>
+                                <option value="26">26번</option>
+                                <option value="27">27번</option>
+                                <option value="28">28번</option>
+                                <option value="29">29번</option>
+                                <option value="30">30번</option>
+                                <option value="31">31번</option>
+                                <option value="32">32번</option>
+                                <option value="33">33번</option>
+                                <option value="34">34번</option>
+                                <option value="35">35번</option>
+                            </select>
+                            <span class="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-amber-300/75 text-xs">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 대표자 이름 -->
+                <div>
+                    <label for="input-name" class="block text-xs font-bold text-slate-300 mb-1.5">
+                        대표자 이름 <span class="text-rose-400">*</span>
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-amber-400/75">
+                            <i class="fa-solid fa-hat-wizard"></i>
+                        </span>
+                        <input type="text" id="input-name" maxlength="10" placeholder="예: 김헨젤"
+                            class="w-full pl-11 pr-4 py-3.5 bg-black/60 border border-amber-200/25 rounded-2xl text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-colors text-base font-medium">
+                    </div>
+                </div>
+
+                <!-- 참여 인원 선택 (HTML 직접 고정 배치: 1~6명) -->
+                <div>
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label class="block text-xs font-bold text-slate-300">
+                            탈출 도전자 인원 수 <span class="text-rose-400">*</span>
+                        </label>
+                        <span class="text-[11px] text-amber-300 font-bold">한 팀 최대 6명</span>
+                    </div>
+                    <div class="grid grid-cols-6 gap-2" id="member-count-selector">
+                        <button type="button" id="member-btn-1" onclick="selectMemberCount(1)" class="py-3 rounded-xl border border-amber-200/20 bg-black/55 text-slate-400 hover:text-white text-sm font-medium transition-all cursor-pointer">1명</button>
+                        <button type="button" id="member-btn-2" onclick="selectMemberCount(2)" class="py-3 rounded-xl border border-amber-200/20 bg-black/55 text-slate-400 hover:text-white text-sm font-medium transition-all cursor-pointer">2명</button>
+                        <button type="button" id="member-btn-3" onclick="selectMemberCount(3)" class="py-3 rounded-xl border border-amber-200/20 bg-black/55 text-slate-400 hover:text-white text-sm font-medium transition-all cursor-pointer">3명</button>
+                        <button type="button" id="member-btn-4" onclick="selectMemberCount(4)" class="py-3 rounded-xl border border-amber-300 bg-gradient-to-b from-amber-500/30 to-rose-600/30 text-amber-200 text-sm font-black shadow-inner transition-all cursor-pointer">4명</button>
+                        <button type="button" id="member-btn-5" onclick="selectMemberCount(5)" class="py-3 rounded-xl border border-amber-200/20 bg-black/55 text-slate-400 hover:text-white text-sm font-medium transition-all cursor-pointer">5명</button>
+                        <button type="button" id="member-btn-6" onclick="selectMemberCount(6)" class="py-3 rounded-xl border border-amber-200/20 bg-black/55 text-slate-400 hover:text-white text-sm font-medium transition-all cursor-pointer">6명</button>
+                    </div>
+                </div>
+
+                <!-- 대표자 전화번호 (010 - [4자리] - [4자리] 분할 입력칸) -->
+                <div>
+                    <label for="input-phone-mid" class="block text-xs font-bold text-slate-300 mb-1.5">
+                        대표자 전화번호 (호출용) <span class="text-rose-400">*</span>
+                    </label>
+                    <div id="phone-input-group" class="flex items-center gap-2">
+                        <!-- 앞자리 고정 박스: 010 -->
+                        <div class="px-4 py-3.5 bg-black/75 border border-amber-300/35 rounded-2xl text-amber-300 font-bold text-base tracking-wider select-none shrink-0 flex items-center gap-1.5">
+                            <i class="fa-solid fa-phone text-xs text-amber-400/75"></i>
+                            <span>010</span>
+                        </div>
+                        <span class="text-amber-300/70 font-bold text-lg">-</span>
+                        <!-- 가운데 4자리 입력칸 -->
+                        <input type="text" id="input-phone-mid" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000"
+                            oninput="handlePhonePartInput(this, 'input-phone-last')"
+                            class="w-full py-3.5 px-2 bg-black/60 border border-amber-200/25 rounded-2xl text-white text-center placeholder-slate-600 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-colors text-base font-bold tracking-widest">
+                        <span class="text-amber-300/70 font-bold text-lg">-</span>
+                        <!-- 끝 4자리 입력칸 -->
+                        <input type="text" id="input-phone-last" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000"
+                            oninput="handlePhonePartInput(this, null)"
+                            onkeydown="handlePhoneLastKeydown(event, this)"
+                            class="w-full py-3.5 px-2 bg-black/60 border border-amber-200/25 rounded-2xl text-white text-center placeholder-slate-600 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-colors text-base font-bold tracking-widest">
+                    </div>
+                </div>
+
+                <!-- 제출 버튼 -->
+                <button type="submit" id="submit-booking-btn"
+                    class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-rose-700 via-rose-600 to-amber-600 hover:from-rose-600 hover:to-amber-500 text-white font-bold text-base sm:text-lg shadow-lg shadow-rose-950/75 border border-amber-300/45 transition-all transform active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer">
+                    <span>🍪 과자의 집 입장 예약하기</span>
+                </button>
+            </form>
+
+            <!-- 내 탐험대 대기 순서 확인 -->
+            <div class="witch-cottage-card rounded-3xl p-5 sm:p-6 space-y-3.5">
+                <div>
+                    <h3 class="font-story text-xl text-amber-100 flex items-center gap-2">
+                        <i class="fa-solid fa-magnifying-glass text-amber-400"></i> 내 탐험대 대기 순서 확인
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-1">대표자 이름 또는 전화번호 뒷자리 4자리를 입력하면 마녀의 호출 순서를 확인할 수 있습니다.</p>
+                </div>
+                <div>
+                    <input type="text" id="search-my-booking" oninput="renderPublicQueue()" placeholder="대표자 이름 또는 전화번호 뒷자리 4자리"
+                        class="px-4 py-3 bg-black/60 border border-amber-200/25 rounded-2xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 w-full">
+                </div>
+                <div id="public-queue-result" class="text-xs text-slate-400">
+                    <p class="text-slate-400 py-1">아직 등록된 탐험대가 없습니다. 첫 번째로 과자의 집 문 앞에 서 보세요!</p>
+                </div>
+            </div>
+
+            <!-- 과자의 집 생존 수칙 -->
+            <div class="witch-cottage-card rounded-3xl p-5 text-xs sm:text-sm text-slate-300 space-y-2.5 border-amber-500/25">
+                <div class="font-story text-lg text-amber-300 flex items-center gap-2">
+                    <i class="fa-solid fa-scroll text-rose-400"></i> 과자의 집 생존 수칙
+                </div>
+                <ul class="space-y-2 text-slate-300/95 pl-1 leading-relaxed">
+                    <li class="flex items-start gap-2">
+                        <span class="text-rose-400 mt-0.5">•</span>
+                        <span>순서가 되면 등록한 연락처로 <strong class="text-amber-200">마녀의 호출 문자</strong>가 발송됩니다.</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <span class="text-rose-400 mt-0.5">•</span>
+                        <span>호출 후 <strong class="text-rose-300">5분 이내</strong> 부스 앞에 집결하지 않으면 다음 탐험대로 순서가 넘어갑니다.</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <span class="text-rose-400 mt-0.5">•</span>
+                        <span>어두운 과자의 집 내부에서는 뛰지 말고 제한 시간 안에 단서를 찾아 탈출하세요.</span>
+                    </li>
+                </ul>
+            </div>
+
+        </section>
+
+
+        <!-- ========================================== -->
+        <!-- 2. 관리자 운영 대시보드 (ADMIN VIEW)         -->
+        <!-- ========================================== -->
+        <section id="view-admin" class="hidden space-y-5">
+            
+            <!-- 상단 관리자 헤더 및 유틸리티 바 -->
+            <div class="witch-cottage-card rounded-3xl p-5 flex flex-col gap-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="px-2.5 py-0.5 text-[11px] font-bold bg-rose-950/90 text-rose-300 border border-rose-500/40 rounded-full">WITCH CONTROL</span>
+                            <span class="text-xs text-emerald-300/90"><i class="fa-solid fa-check-circle mr-1"></i>과자의 집 관제중</span>
+                        </div>
+                        <h2 class="font-story text-2xl text-amber-100 flex items-center gap-2">
+                            <i class="fa-solid fa-hat-wizard text-amber-400"></i> 마녀의 관리실
+                        </h2>
+                    </div>
+                    <button type="button" onclick="lockAndExitAdmin()" class="px-3.5 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-500/40 transition flex items-center gap-1.5 cursor-pointer shrink-0">
+                        <i class="fa-solid fa-lock text-amber-400"></i> 관리실 잠금 (나가기)
+                    </button>
+                </div>
+
+                <!-- 운영 편의 버튼 그룹 -->
+                <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-amber-200/15">
+                    <button type="button" onclick="seedSampleData()" class="py-2.5 px-3 rounded-xl bg-amber-950/80 hover:bg-amber-900/90 text-amber-200 text-xs font-bold border border-amber-500/40 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> 샘플 탐험대 추가
+                    </button>
+                    <button type="button" onclick="openResetConfirmModal()" class="py-2.5 px-3 rounded-xl bg-rose-950/80 hover:bg-rose-900/90 text-rose-200 text-xs font-bold border border-rose-500/40 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-trash-can"></i> 전체 초기화
+                    </button>
+                </div>
+            </div>
+
+            <!-- 전체 / 선택 타임 요약 대시보드 카드 (2x2 그리드) -->
+            <div class="grid grid-cols-2 gap-3">
+                <div class="witch-cottage-card rounded-2xl p-4">
+                    <div class="text-xs text-slate-300 mb-1 flex items-center justify-between">
+                        <span>총 도전 탐험대</span>
+                        <i class="fa-solid fa-users text-slate-400"></i>
+                    </div>
+                    <div class="text-2xl font-black text-white" id="stat-total">0<span class="text-xs font-normal text-slate-400 ml-1">팀</span></div>
+                    <div class="text-[11px] text-slate-400 mt-1" id="stat-total-people">총 0명 도전자</div>
+                </div>
+
+                <div class="witch-cottage-card rounded-2xl p-4 border-amber-400/35">
+                    <div class="text-xs text-amber-300 mb-1 flex items-center justify-between">
+                        <span>숲속 대기중</span>
+                        <i class="fa-solid fa-hourglass-half text-amber-400"></i>
+                    </div>
+                    <div class="text-2xl font-black text-amber-400" id="stat-waiting">0<span class="text-xs font-normal text-amber-200/60 ml-1">팀</span></div>
+                    <div class="text-[11px] text-slate-400 mt-1">호출 대기 탐험대</div>
+                </div>
+
+                <div class="witch-cottage-card rounded-2xl p-4 border-rose-500/45">
+                    <div class="text-xs text-rose-300 mb-1 flex items-center justify-between">
+                        <span>과자의 집 진입</span>
+                        <i class="fa-solid fa-fire text-rose-400 animate-pulse"></i>
+                    </div>
+                    <div class="text-2xl font-black text-rose-400" id="stat-playing">0<span class="text-xs font-normal text-rose-300/60 ml-1">팀</span></div>
+                    <div class="text-[11px] text-slate-400 mt-1">현재 탈출 진행중</div>
+                </div>
+
+                <div class="witch-cottage-card rounded-2xl p-4 border-emerald-500/35">
+                    <div class="text-xs text-emerald-300 mb-1 flex items-center justify-between">
+                        <span>무사 탈출 성공</span>
+                        <i class="fa-solid fa-trophy text-emerald-400"></i>
+                    </div>
+                    <div class="text-2xl font-black text-emerald-400" id="stat-completed">0<span class="text-xs font-normal text-emerald-200/60 ml-1">팀</span></div>
+                    <div class="text-[11px] text-slate-400 mt-1">과자의 집 탈출 완료</div>
+                </div>
+            </div>
+
+            <!-- 타임별 필터 탭 & 상태 필터 -->
+            <div class="witch-cottage-card p-3.5 rounded-2xl flex flex-col gap-3">
+                <div class="flex flex-wrap gap-1.5" id="admin-slot-filters"></div>
+
+                <div>
+                    <select id="admin-status-filter" onchange="renderAdminDashboard()" class="w-full bg-black/65 border border-amber-200/20 text-slate-200 text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-amber-400">
+                        <option value="ALL">모든 상태 보기</option>
+                        <option value="WAITING">숲속 대기중만 보기</option>
+                        <option value="PLAYING">과자의 집 진입 (탈출 중)만 보기</option>
+                        <option value="COMPLETED">무사 탈출 성공만 보기</option>
+                        <option value="CANCELLED">노쇼/취소 보기</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 예약 명단 리스트 -->
+            <div class="witch-cottage-card rounded-3xl overflow-hidden">
+                <div class="p-4 border-b border-amber-200/15 flex items-center justify-between bg-black/30">
+                    <h3 class="font-story text-lg text-amber-200" id="admin-list-title">전체 타임 탐험대 명단</h3>
+                    <span class="text-xs text-slate-400" id="admin-list-count">표시됨: 0팀</span>
+                </div>
+
+                <div id="admin-booking-list" class="divide-y divide-amber-200/10"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- 모달 1: 마녀의 초대장 발급 완료 모달          -->
+    <!-- ========================================== -->
+    <div id="ticket-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div class="witch-cottage-card rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border-amber-300/40">
+            <div class="rainbow-candy-bar"></div>
+            <div class="p-6 text-center relative">
+                <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-amber-500/25 to-rose-600/25 border border-amber-300/50 flex items-center justify-center text-3xl text-amber-300 shadow-inner">
+                    <i class="fa-solid fa-envelope-open-text"></i>
+                </div>
+                <p class="text-[11px] font-serif text-rose-300 tracking-widest uppercase mb-1">WITCH'S INVITATION</p>
+                <h3 class="font-story text-2xl sm:text-3xl text-amber-50 mb-1.5">마녀의 초대장이 발급되었습니다!</h3>
+                <p class="text-xs text-slate-300 mb-5 leading-relaxed">부스 앞에서 호출하면 굳게 닫힌 과자의 집 문이 열립니다.<br>아래 대기 번호를 기억하거나 화면을 캡처해 주세요!</p>
+
+                <div class="bg-black/60 border-2 border-dashed border-amber-400/50 rounded-2xl p-4 mb-5 text-left space-y-2.5">
+                    <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+                        <span class="text-xs text-slate-400">탐험대 대기 번호</span>
+                        <span id="modal-ticket-number" class="text-2xl font-black text-amber-300 tracking-wider">#1-01</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-400">입장 타임</span>
+                        <span id="modal-ticket-slot" class="font-bold text-rose-400">1타임</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-400">탐험대 대표</span>
+                        <span id="modal-ticket-name" class="font-bold text-white">2학년 3반 15번 김헨젤</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-400">도전자 인원</span>
+                        <span id="modal-ticket-members" class="font-bold text-amber-200">4명</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-400">호출 연락처</span>
+                        <span id="modal-ticket-phone" class="text-slate-300">010-1234-5678</span>
+                    </div>
+                </div>
+
+                <button type="button" onclick="closeTicketModal()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-700 via-rose-600 to-amber-600 hover:from-rose-600 hover:to-amber-500 text-white font-bold text-sm transition shadow-lg cursor-pointer">
+                    초대장 확인 완료
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 모달 2: 관리자 모드 잠금 해제 모달            -->
+    <!-- ========================================== -->
+    <div id="admin-auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div class="witch-cottage-card rounded-3xl max-w-sm w-full p-6 text-center">
+            <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-rose-950/90 border border-rose-500/40 flex items-center justify-center text-rose-300 text-xl">
+                <i class="fa-solid fa-key"></i>
+            </div>
+            <h3 class="font-story text-2xl text-amber-50 mb-1">마녀의 관리실 입장</h3>
+            <p class="text-xs text-slate-400 mb-5">운영진 전용 비밀번호를 입력해 주세요.</p>
+            
+            <form onsubmit="verifyAdminPassword(event)" class="space-y-3.5">
+                <input type="password" id="admin-password-input" maxlength="12" autocomplete="off" placeholder="비밀번호를 입력하세요"
+                    class="w-full px-4 py-3 bg-black/65 border border-amber-200/25 rounded-2xl text-center text-white tracking-widest text-base focus:outline-none focus:border-amber-400">
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <button type="button" onclick="closeAdminAuthModal()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer">
+                        취소
+                    </button>
+                    <button type="submit" class="py-2.5 rounded-xl bg-gradient-to-r from-rose-700 to-amber-600 hover:from-rose-600 hover:to-amber-500 text-white text-xs font-bold cursor-pointer">
+                        입장하기
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 모달 3: 전체 초기화 확인 모달               -->
+    <!-- ========================================== -->
+    <div id="reset-confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div class="witch-cottage-card rounded-3xl max-w-sm w-full p-6 text-center">
+            <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-rose-950/90 border border-rose-500/50 flex items-center justify-center text-rose-400 text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="font-story text-xl text-white mb-2">정말 모든 탐험대 명단을 삭제하시겠습니까?</h3>
+            <p class="text-xs text-slate-300 mb-5 leading-relaxed">
+                삭제 후 복구할 수 없습니다. 현재 저장된 모든 예약 명단과 탈출 기록이 영구적으로 초기화됩니다.
+            </p>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="closeResetConfirmModal()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer">
+                    취소
+                </button>
+                <button type="button" onclick="executeResetAllData()" class="py-2.5 rounded-xl bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold cursor-pointer">
+                    전체 삭제 실행
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 순수 동기식 JavaScript 코어 (iPad Safari / 모바일 / PC 100% 즉시 작동) -->
+    <!-- ===================================================================== -->
+    <script>
+        const STORAGE_KEY = 'hansel_gretel_witch_house_bookings_v3';
+        const MAX_TEAMS_PER_SLOT = 12;
+        const ADMIN_PASS = '2027';
+
+        const SLOTS = [
+            { id: 1, name: '1타임', subtitle: '첫 번째 문 열림' },
+            { id: 2, name: '2타임', subtitle: '두 번째 문 열림' },
+            { id: 3, name: '3타임', subtitle: '세 번째 문 열림' },
+            { id: 4, name: '4타임', subtitle: '마지막 문 열림' }
+        ];
+
+        // 전역 상태 변수
+        let bookings = [];
+        let selectedSlot = null;
+        let selectedMembers = 4;
+        let adminSlotFilter = 'ALL';
+        let isAdminUnlocked = false;
+        let timerInterval = null;
+
+        // 로컬 저장소 불러오기 (샘플 데이터 자동 생성 절대 없음)
+        function loadBookings() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    bookings = [];
+                    return;
+                }
+                const parsed = JSON.parse(raw);
+                bookings = Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                bookings = [];
+            }
+        }
+
+        // 로컬 저장소 저장하기
+        function saveBookings() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
+            } catch (e) {
+                console.warn('저장소 기록 실패:', e);
+            }
+        }
+
+        // 동일 기기 다른 탭 간 실시간 동기화
+        window.addEventListener('storage', function(e) {
+            if (e.key === STORAGE_KEY) {
+                loadBookings();
+                renderAll();
+            }
+        });
+
+        function getActiveBookingCountForSlot(slotId) {
+            return bookings.filter(b => Number(b.slotId) === Number(slotId) && b.status !== 'CANCELLED').length;
+        }
+
+        function formatLeaderDisplay(b, maskName = false) {
+            const rawName = (b.name || '탐험대').trim();
+            const displayName = maskName
+                ? (rawName.length > 2 ? rawName[0] + '*' + rawName.slice(2) : rawName[0] + '*')
+                : rawName;
+
+            if (b.grade && b.classNum && b.studentNum) {
+                return `${b.grade}학년 ${b.classNum}반 ${b.studentNum}번 ${displayName}`;
+            }
+            return displayName;
+        }
+
+        // 배경 반딧불이 & 설탕 가루 파티클 애니메이션
+        function initForestParticles() {
+            const canvas = document.getElementById('forest-particles');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+            const particles = [];
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            const colors = [
+                'rgba(253, 230, 138, 0.55)',
+                'rgba(52, 211, 153, 0.40)',
+                'rgba(251, 113, 133, 0.35)',
+                'rgba(192, 132, 252, 0.30)'
+            ];
+
+            for (let i = 0; i < 36; i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: Math.random() * 2.2 + 0.8,
+                    vx: (Math.random() - 0.5) * 0.35,
+                    vy: -Math.random() * 0.4 - 0.1,
+                    color: colors[i % colors.length],
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                particles.forEach(p => {
+                    p.x += p.vx + Math.sin(p.phase) * 0.15;
+                    p.y += p.vy;
+                    p.phase += 0.02;
+
+                    if (p.y < -10) { p.y = height + 10; p.x = Math.random() * width; }
+                    if (p.x < -10) p.x = width + 10;
+                    if (p.x > width + 10) p.x = -10;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.globalAlpha = 0.6 + 0.4 * Math.sin(p.phase * 1.5);
+                    ctx.fill();
+                });
+                ctx.globalAlpha = 1;
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        // ==========================================
+        // 화면 모드 전환 & 매번 비밀번호 잠금 로직
+        // ==========================================
+        function switchMode(mode) {
+            const studentView = document.getElementById('view-student');
+            const adminView = document.getElementById('view-admin');
+            const tabStudent = document.getElementById('tab-student');
+            const tabAdmin = document.getElementById('tab-admin');
+            const lockIcon = document.getElementById('admin-lock-icon');
+
+            if (mode === 'student') {
+                isAdminUnlocked = false;
+                if (lockIcon) lockIcon.className = 'fa-solid fa-lock text-xs text-amber-400';
+
+                studentView.classList.remove('hidden');
+                adminView.classList.add('hidden');
+                
+                tabStudent.className = 'py-2.5 px-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 bg-gradient-to-r from-rose-700 via-rose-600 to-amber-600 text-white shadow-lg cursor-pointer';
+                tabAdmin.className = 'py-2.5 px-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-300 hover:text-amber-200 cursor-pointer';
+                updateStudentSlotCards();
+                renderPublicQueue();
+            } else if (mode === 'admin') {
+                if (!isAdminUnlocked) {
+                    requestAdminMode();
+                    return;
+                }
+                studentView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+
+                tabAdmin.className = 'py-2.5 px-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 bg-gradient-to-r from-amber-600 to-rose-700 text-white shadow-lg cursor-pointer';
+                tabStudent.className = 'py-2.5 px-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-300 hover:text-white cursor-pointer';
+                renderAdminDashboard();
+            }
+        }
+
+        function requestAdminMode() {
+            isAdminUnlocked = false;
+            const lockIcon = document.getElementById('admin-lock-icon');
+            if (lockIcon) lockIcon.className = 'fa-solid fa-lock text-xs text-amber-400';
+
+            const modal = document.getElementById('admin-auth-modal');
+            const input = document.getElementById('admin-password-input');
+            input.value = '';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => input.focus(), 100);
+        }
+
+        function closeAdminAuthModal() {
+            const modal = document.getElementById('admin-auth-modal');
+            const input = document.getElementById('admin-password-input');
+            if (input) input.value = '';
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function verifyAdminPassword(e) {
+            e.preventDefault();
+            const input = document.getElementById('admin-password-input');
+            const val = input.value.trim();
+            if (val === ADMIN_PASS) {
+                isAdminUnlocked = true;
+                document.getElementById('admin-lock-icon').className = 'fa-solid fa-lock-open text-xs text-emerald-300';
+                closeAdminAuthModal();
+                switchMode('admin');
+                showToast('마녀의 관리실에 입장했습니다.', 'success');
+            } else {
+                showToast('비밀번호가 올바르지 않습니다.', 'error');
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        function lockAndExitAdmin() {
+            isAdminUnlocked = false;
+            switchMode('student');
+            showToast('마녀의 관리실이 잠겼습니다.', 'info');
+        }
+
+        // ==========================================
+        // 학생 예약 화면 업데이트 & 전화번호 분할 입력
+        // ==========================================
+        function triggerShake(elementId) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            el.classList.remove('animate-shake');
+            void el.offsetWidth;
+            el.classList.add('animate-shake');
+            setTimeout(() => el.classList.remove('animate-shake'), 400);
+        }
+
+        function renderAll() {
+            if (selectedSlot && getActiveBookingCountForSlot(selectedSlot) >= MAX_TEAMS_PER_SLOT) {
+                selectedSlot = null;
+                const display = document.getElementById('selected-slot-display');
+                if (display) {
+                    display.innerHTML = `
+                        <span class="text-rose-300 text-xs">선택한 타임이 마감되었습니다. 다른 타임을 선택해주세요.</span>
+                        <i class="fa-solid fa-cookie-bite text-rose-400"></i>
+                    `;
+                }
+            } else if (selectedSlot) {
+                refreshSelectedSlotDisplay();
+            }
+
+            updateStudentSlotCards();
+            renderPublicQueue();
+            renderAdminDashboard();
+        }
+
+        function updateStudentSlotCards() {
+            SLOTS.forEach(slot => {
+                const btn = document.getElementById(`slot-btn-${slot.id}`);
+                const sub = document.getElementById(`slot-sub-${slot.id}`);
+                const badge = document.getElementById(`slot-badge-${slot.id}`);
+                const countEl = document.getElementById(`slot-count-${slot.id}`);
+                const barEl = document.getElementById(`slot-bar-${slot.id}`);
+
+                if (!btn) return;
+
+                const count = getActiveBookingCountForSlot(slot.id);
+                const isFull = count >= MAX_TEAMS_PER_SLOT;
+                const isSelected = Number(selectedSlot) === Number(slot.id);
+                const remaining = Math.max(0, MAX_TEAMS_PER_SLOT - count);
+                const percentage = Math.min(100, Math.round((count / MAX_TEAMS_PER_SLOT) * 100));
+
+                btn.disabled = isFull;
+
+                if (isFull) {
+                    btn.className = 'text-left p-4 sm:p-5 rounded-3xl border bg-slate-950/80 border-slate-800 opacity-60 cursor-not-allowed transition-all relative overflow-hidden flex flex-col justify-between';
+                    sub.className = 'text-[11px] font-serif text-slate-500';
+                    badge.className = 'px-2.5 py-1 rounded-full bg-rose-950 text-rose-300 border border-rose-500/40 text-xs font-black';
+                    badge.textContent = '마감 (FULL)';
+                    countEl.className = 'font-bold text-rose-400';
+                    barEl.className = 'h-full rounded-full transition-all duration-500 bg-rose-600';
+                } else if (isSelected) {
+                    btn.className = 'text-left p-4 sm:p-5 rounded-3xl border bg-gradient-to-br from-[#2b1429] via-[#1f1624] to-[#0f2422] border-amber-300 shadow-[0_0_25px_rgba(251,191,36,0.28)] ring-2 ring-amber-300/70 cursor-pointer transform scale-[1.01] transition-all relative overflow-hidden flex flex-col justify-between';
+                    sub.className = 'text-[11px] font-serif text-amber-300';
+                    badge.className = 'px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 font-black text-xs';
+                    badge.textContent = `선택됨 · 잔여 ${remaining}팀`;
+                    countEl.className = 'font-bold text-amber-200';
+                    barEl.className = 'h-full rounded-full transition-all duration-500 bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500';
+                } else {
+                    btn.className = 'witch-cottage-card text-left p-4 sm:p-5 rounded-3xl border border-amber-200/20 hover:border-amber-300/60 transition-all relative overflow-hidden flex flex-col justify-between cursor-pointer active:scale-[0.98]';
+                    sub.className = 'text-[11px] font-serif text-slate-400';
+                    badge.className = 'px-2.5 py-1 rounded-full bg-emerald-950/90 text-emerald-300 border border-emerald-500/30 font-bold text-xs';
+                    badge.textContent = `잔여 ${remaining}팀`;
+                    countEl.className = 'font-bold text-amber-200';
+                    barEl.className = 'h-full rounded-full transition-all duration-500 bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500';
+                }
+
+                countEl.textContent = `${count} / ${MAX_TEAMS_PER_SLOT}팀`;
+                barEl.style.width = `${percentage}%`;
+            });
+        }
+
+        function refreshSelectedSlotDisplay() {
+            if (!selectedSlot) return;
+            const slot = SLOTS.find(s => s.id === selectedSlot);
+            if (!slot) return;
+            const count = getActiveBookingCountForSlot(selectedSlot);
+            const display = document.getElementById('selected-slot-display');
+            if (display) {
+                display.innerHTML = `
+                    <span class="flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+                        <span class="font-story text-base text-amber-100">${slot.name}</span>
+                        <span class="text-xs text-slate-400 font-normal">(${slot.subtitle})</span>
+                    </span>
+                    <span class="text-xs bg-amber-400/20 border border-amber-300/30 px-2.5 py-0.5 rounded-full text-amber-200">${count}/${MAX_TEAMS_PER_SLOT}팀</span>
+                `;
+            }
+        }
+
+        function selectStudentSlot(slotId) {
+            const count = getActiveBookingCountForSlot(slotId);
+            if (count >= MAX_TEAMS_PER_SLOT) {
+                showToast('이미 정원이 마감된 타임입니다.', 'error');
+                return;
+            }
+
+            selectedSlot = Number(slotId);
+            refreshSelectedSlotDisplay();
+            updateStudentSlotCards();
+        }
+
+        function selectMemberCount(count) {
+            selectedMembers = Number(count);
+            for (let i = 1; i <= 6; i++) {
+                const btn = document.getElementById(`member-btn-${i}`);
+                if (!btn) continue;
+                if (i === selectedMembers) {
+                    btn.className = 'py-3 rounded-xl border border-amber-300 bg-gradient-to-b from-amber-500/30 to-rose-600/30 text-amber-200 text-sm font-black shadow-inner transition-all cursor-pointer';
+                } else {
+                    btn.className = 'py-3 rounded-xl border border-amber-200/20 bg-black/55 text-slate-400 hover:text-white text-sm font-medium transition-all cursor-pointer';
+                }
+            }
+        }
+
+        // 전화번호 4자리 숫자 전용 입력 및 자동 포커스 이동
+        function handlePhonePartInput(inputEl, nextInputId) {
+            const digitsOnly = inputEl.value.replace(/[^0-9]/g, '').slice(0, 4);
+            inputEl.value = digitsOnly;
+
+            if (digitsOnly.length === 4 && nextInputId) {
+                const nextEl = document.getElementById(nextInputId);
+                if (nextEl) nextEl.focus();
+            }
+        }
+
+        // 끝 4자리 칸이 비어있을 때 Backspace 누르면 가운데 4자리 칸으로 복귀
+        function handlePhoneLastKeydown(e, lastEl) {
+            if (e.key === 'Backspace' && lastEl.value.length === 0) {
+                const midEl = document.getElementById('input-phone-mid');
+                if (midEl) midEl.focus();
+            }
+        }
+
+        // 단계별 검증 및 즉시 예약 등록
+        function handleBookingSubmit(e) {
+            e.preventDefault();
+
+            // 1. 입장 타임 선택 여부 확인
+            if (!selectedSlot) {
+                showToast('먼저 위에서 입장할 타임(1~4타임)을 선택해주세요!', 'error');
+                triggerShake('student-time-slots');
+                triggerShake('selected-slot-display');
+                return;
+            }
+
+            const currentCount = getActiveBookingCountForSlot(selectedSlot);
+            if (currentCount >= MAX_TEAMS_PER_SLOT) {
+                showToast('해당 타임 정원(12팀)이 마감되었습니다. 다른 타임을 선택해주세요.', 'error');
+                updateStudentSlotCards();
+                return;
+            }
+
+            // 2. 대표자 학년·반·번호 확인
+            const gradeEl = document.getElementById('input-grade');
+            const classEl = document.getElementById('input-class');
+            const numEl = document.getElementById('input-student-num');
+
+            const grade = gradeEl.value;
+            const classNum = classEl.value;
+            const studentNum = numEl.value;
+
+            if (!grade) {
+                showToast('대표자의 학년을 선택해주세요!', 'error');
+                triggerShake('student-id-group');
+                gradeEl.focus();
+                return;
+            }
+            if (!classNum) {
+                showToast('대표자의 반을 선택해주세요!', 'error');
+                triggerShake('student-id-group');
+                classEl.focus();
+                return;
+            }
+            if (!studentNum) {
+                showToast('대표자의 번호를 선택해주세요!', 'error');
+                triggerShake('student-id-group');
+                numEl.focus();
+                return;
+            }
+
+            // 3. 대표자 이름 확인
+            const nameEl = document.getElementById('input-name');
+            const name = nameEl.value.trim();
+            if (name.length < 2) {
+                showToast('대표자 이름을 2글자 이상 입력해주세요!', 'error');
+                triggerShake('input-name');
+                nameEl.focus();
+                return;
+            }
+
+            // 4. 전화번호 010 - [4자리] - [4자리] 확인
+            const phoneMidEl = document.getElementById('input-phone-mid');
+            const phoneLastEl = document.getElementById('input-phone-last');
+            const phoneMid = phoneMidEl.value.replace(/[^0-9]/g, '');
+            const phoneLast = phoneLastEl.value.replace(/[^0-9]/g, '');
+
+            if (phoneMid.length !== 4) {
+                showToast('전화번호 가운데 4자리 숫자를 입력해주세요!', 'error');
+                triggerShake('phone-input-group');
+                phoneMidEl.focus();
+                return;
+            }
+
+            if (phoneLast.length !== 4) {
+                showToast('전화번호 끝 4자리 숫자를 입력해주세요!', 'error');
+                triggerShake('phone-input-group');
+                phoneLastEl.focus();
+                return;
+            }
+
+            const formattedPhone = `010-${phoneMid}-${phoneLast}`;
+
+            // 고유 대기 번호 발급
+            const slotBookingsTotal = bookings.filter(b => Number(b.slotId) === Number(selectedSlot)).length;
+            const seqStr = String(slotBookingsTotal + 1).padStart(2, '0');
+            const ticketNumber = `#${selectedSlot}-${seqStr}`;
+
+            const newBooking = {
+                id: 'team_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
+                ticketNumber: ticketNumber,
+                slotId: Number(selectedSlot),
+                grade: Number(grade),
+                classNum: Number(classNum),
+                studentNum: Number(studentNum),
+                name: name,
+                members: Number(selectedMembers),
+                phone: formattedPhone,
+                status: 'WAITING',
+                createdAt: Date.now(),
+                startedAt: null,
+                completedAt: null
+            };
+
+            // 저장 및 화면 즉시 갱신
+            bookings.push(newBooking);
+            saveBookings();
+            renderAll();
+
+            // 폼 입력 초기화
+            gradeEl.value = '';
+            classEl.value = '';
+            numEl.value = '';
+            nameEl.value = '';
+            phoneMidEl.value = '';
+            phoneLastEl.value = '';
+            selectMemberCount(4);
+
+            // 초대장 티켓 모달 열기
+            openTicketModal(newBooking);
+        }
+
+        function openTicketModal(booking) {
+            const slot = SLOTS.find(s => s.id === Number(booking.slotId));
+            document.getElementById('modal-ticket-number').textContent = booking.ticketNumber;
+            document.getElementById('modal-ticket-slot').textContent = slot ? slot.name : `${booking.slotId}타임`;
+            document.getElementById('modal-ticket-name').textContent = formatLeaderDisplay(booking, false);
+            document.getElementById('modal-ticket-members').textContent = `${booking.members}명`;
+            document.getElementById('modal-ticket-phone').textContent = booking.phone;
+
+            const modal = document.getElementById('ticket-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeTicketModal() {
+            const modal = document.getElementById('ticket-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderPublicQueue() {
+            const searchInput = document.getElementById('search-my-booking');
+            const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+            const container = document.getElementById('public-queue-result');
+            if (!container) return;
+
+            if (!query) {
+                const recent = [...bookings].filter(b => b.status !== 'CANCELLED').slice(-2).reverse();
+                if (recent.length === 0) {
+                    container.innerHTML = '<p class="text-slate-400 py-1">아직 등록된 탐험대가 없습니다. 첫 번째로 과자의 집 문 앞에 서 보세요!</p>';
+                    return;
+                }
+                container.innerHTML = `
+                    <div class="text-[11px] text-slate-400 mb-2">최근 초대장 발급 탐험대</div>
+                    <div class="space-y-2">
+                        ${recent.map(b => buildPublicTicketCard(b)).join('')}
+                    </div>
+                `;
+                return;
+            }
+
+            const matched = bookings.filter(b => {
+                const fullLeader = formatLeaderDisplay(b, false).toLowerCase();
+                return (b.name && b.name.toLowerCase().includes(query)) || 
+                       fullLeader.includes(query) ||
+                       (b.phone && b.phone.endsWith(query)) ||
+                       (b.ticketNumber && b.ticketNumber.toLowerCase().includes(query));
+            });
+
+            if (matched.length === 0) {
+                container.innerHTML = '<p class="text-rose-300 py-1">일치하는 탐험대 명단을 찾을 수 없습니다.</p>';
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="space-y-2">
+                    ${matched.map(b => buildPublicTicketCard(b)).join('')}
+                </div>
+            `;
+        }
+
+        function buildPublicTicketCard(b) {
+            const slot = SLOTS.find(s => s.id === Number(b.slotId));
+            const aheadCount = bookings.filter(other => 
+                Number(other.slotId) === Number(b.slotId) && 
+                other.status === 'WAITING' && 
+                (other.createdAt || 0) < (b.createdAt || 0)
+            ).length;
+
+            let statusBadge = '';
+            if (b.status === 'WAITING') {
+                statusBadge = `<span class="text-amber-300 font-bold">숲속 대기중 (내 앞 ${aheadCount}팀)</span>`;
+            } else if (b.status === 'PLAYING') {
+                statusBadge = `<span class="text-rose-400 font-bold animate-pulse">🔥 과자의 집 진입 (탈출 중)</span>`;
+            } else if (b.status === 'COMPLETED') {
+                statusBadge = `<span class="text-emerald-400 font-bold">✨ 무사 탈출 성공!</span>`;
+            } else {
+                statusBadge = `<span class="text-slate-500">취소됨</span>`;
+            }
+
+            const maskedLeader = formatLeaderDisplay(b, true);
+
+            return `
+                <div class="bg-black/55 border border-amber-200/15 rounded-2xl p-3.5 flex items-center justify-between">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="font-black text-amber-300 text-sm">${b.ticketNumber}</span>
+                            <span class="text-slate-200 font-bold text-sm">${maskedLeader}</span>
+                            <span class="text-[11px] text-slate-400">(${b.members}명)</span>
+                        </div>
+                        <div class="text-xs text-slate-400 mt-1">${slot ? slot.name : ''} · ${statusBadge}</div>
+                    </div>
+                    <i class="fa-solid fa-ticket text-amber-400/45 text-lg"></i>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 관리자 대시보드 렌더링 및 상태 제어
+        // ==========================================
+        function setAdminSlotFilter(filterVal) {
+            adminSlotFilter = filterVal;
+            renderAdminDashboard();
+        }
+
+        function renderAdminDashboard() {
+            const filterContainer = document.getElementById('admin-slot-filters');
+            if (!filterContainer) return;
+            filterContainer.innerHTML = '';
+
+            const allCount = bookings.filter(b => b.status !== 'CANCELLED').length;
+            const allBtn = document.createElement('button');
+            allBtn.type = 'button';
+            allBtn.onclick = () => setAdminSlotFilter('ALL');
+            allBtn.className = `px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+                adminSlotFilter === 'ALL' 
+                ? 'bg-amber-400 text-slate-950 shadow' 
+                : 'bg-black/55 text-slate-300 hover:text-white border border-amber-200/15'
+            }`;
+            allBtn.textContent = `전체 (${allCount})`;
+            filterContainer.appendChild(allBtn);
+
+            SLOTS.forEach(slot => {
+                const cnt = getActiveBookingCountForSlot(slot.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => setAdminSlotFilter(slot.id);
+                btn.className = `px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                    Number(adminSlotFilter) === slot.id 
+                    ? 'bg-gradient-to-r from-rose-700 to-amber-600 text-white shadow border border-amber-300/40' 
+                    : 'bg-black/55 text-slate-300 hover:text-white border border-amber-200/15'
+                }`;
+                btn.innerHTML = `<span>${slot.name}</span> <span class="text-[10px] opacity-85">(${cnt}/${MAX_TEAMS_PER_SLOT})</span>`;
+                filterContainer.appendChild(btn);
+            });
+
+            const slotFilteredBookings = adminSlotFilter === 'ALL' 
+                ? bookings 
+                : bookings.filter(b => Number(b.slotId) === Number(adminSlotFilter));
+
+            const activeBookings = slotFilteredBookings.filter(b => b.status !== 'CANCELLED');
+            const waitingBookings = slotFilteredBookings.filter(b => b.status === 'WAITING');
+            const playingBookings = slotFilteredBookings.filter(b => b.status === 'PLAYING');
+            const completedBookings = slotFilteredBookings.filter(b => b.status === 'COMPLETED');
+            const totalPeople = activeBookings.reduce((sum, b) => sum + Number(b.members || 0), 0);
+
+            document.getElementById('stat-total').innerHTML = `${activeBookings.length}<span class="text-xs font-normal text-slate-400 ml-1">팀</span>`;
+            document.getElementById('stat-total-people').textContent = `총 ${totalPeople}명 도전자`;
+            document.getElementById('stat-waiting').innerHTML = `${waitingBookings.length}<span class="text-xs font-normal text-amber-200/60 ml-1">팀</span>`;
+            document.getElementById('stat-playing').innerHTML = `${playingBookings.length}<span class="text-xs font-normal text-rose-300/60 ml-1">팀</span>`;
+            document.getElementById('stat-completed').innerHTML = `${completedBookings.length}<span class="text-xs font-normal text-emerald-200/60 ml-1">팀</span>`;
+
+            const statusFilter = document.getElementById('admin-status-filter').value;
+            let finalBookings = [...slotFilteredBookings];
+            if (statusFilter !== 'ALL') {
+                finalBookings = finalBookings.filter(b => b.status === statusFilter);
+            }
+
+            const statusWeight = { 'PLAYING': 1, 'WAITING': 2, 'COMPLETED': 3, 'CANCELLED': 4 };
+            finalBookings.sort((a, b) => {
+                if (statusWeight[a.status] !== statusWeight[b.status]) {
+                    return statusWeight[a.status] - statusWeight[b.status];
+                }
+                return (a.createdAt || 0) - (b.createdAt || 0);
+            });
+
+            const slotTitle = adminSlotFilter === 'ALL' 
+                ? '전체 타임 탐험대 명단' 
+                : `${SLOTS.find(s => s.id === Number(adminSlotFilter))?.name} 탐험대 명단`;
+            document.getElementById('admin-list-title').textContent = slotTitle;
+            document.getElementById('admin-list-count').textContent = `표시됨: ${finalBookings.length}팀`;
+
+            const listContainer = document.getElementById('admin-booking-list');
+            if (finalBookings.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="p-12 text-center text-slate-400">
+                        <i class="fa-solid fa-ghost text-3xl mb-2 opacity-50 text-amber-300"></i>
+                        <p class="text-sm">해당 조건의 탐험대 명단이 없습니다.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listContainer.innerHTML = finalBookings.map(b => buildAdminRowHTML(b)).join('');
+        }
+
+        function buildAdminRowHTML(b) {
+            const slot = SLOTS.find(s => s.id === Number(b.slotId));
+            
+            let rowBg = 'hover:bg-white/[0.03]';
+            let statusBadge = '';
+            let timerDisplay = '';
+            let actionButtons = '';
+
+            if (b.status === 'WAITING') {
+                statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40 inline-flex items-center gap-1">숲속 대기중</span>`;
+                actionButtons = `
+                    <button type="button" onclick="updateBookingStatus('${b.id}', 'PLAYING')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-700 to-amber-600 hover:from-rose-600 hover:to-amber-500 text-white text-xs font-bold shadow transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-door-open"></i> 입장시키기
+                    </button>
+                    <button type="button" onclick="updateBookingStatus('${b.id}', 'CANCELLED')" title="노쇼/취소 처리" class="px-3 py-2.5 rounded-xl bg-slate-800/90 hover:bg-rose-950 text-slate-400 hover:text-rose-300 text-xs transition cursor-pointer">
+                        <i class="fa-solid fa-user-xmark"></i>
+                    </button>
+                `;
+            } else if (b.status === 'PLAYING') {
+                rowBg = 'bg-rose-950/25 hover:bg-rose-950/35';
+                statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-600/30 text-rose-300 border border-rose-400 animate-pulse inline-flex items-center gap-1">🔥 과자의 집 진입 (탈출 중)</span>`;
+                
+                const elapsedText = formatDuration(Date.now() - b.startedAt);
+                timerDisplay = `
+                    <div class="text-xs font-mono font-bold text-rose-300 bg-black/60 px-2.5 py-1 rounded-lg border border-rose-500/35 inline-flex items-center gap-1.5" data-live-timer="${b.startedAt}">
+                        <i class="fa-solid fa-stopwatch"></i> <span>${elapsedText}</span>
+                    </div>
+                `;
+
+                actionButtons = `
+                    <button type="button" onclick="updateBookingStatus('${b.id}', 'COMPLETED')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-flag-checkered"></i> 탈출 완료
+                    </button>
+                    <button type="button" onclick="updateBookingStatus('${b.id}', 'WAITING')" title="대기중으로 되돌리기" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 text-xs transition cursor-pointer">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+                `;
+            } else if (b.status === 'COMPLETED') {
+                rowBg = 'bg-emerald-950/15 opacity-90';
+                statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 inline-flex items-center gap-1">✨ 무사 탈출 성공!</span>`;
+                
+                const clearTime = (b.startedAt && b.completedAt) ? formatDuration(b.completedAt - b.startedAt) : '기록없음';
+                timerDisplay = `
+                    <div class="text-xs font-mono text-emerald-300 bg-black/45 px-2.5 py-1 rounded-lg border border-emerald-500/25 inline-flex items-center gap-1">
+                        <i class="fa-solid fa-trophy"></i> 탈출 기록: ${clearTime}
+                    </div>
+                `;
+
+                actionButtons = `
+                    <button type="button" onclick="updateBookingStatus('${b.id}', 'PLAYING')" title="진행중으로 되돌리기" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] transition cursor-pointer">
+                        되돌리기
+                    </button>
+                `;
+            } else if (b.status === 'CANCELLED') {
+                rowBg = 'opacity-45 bg-black/40';
+                statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-800 text-slate-400 border border-slate-600">노쇼/취소</span>`;
+                actionButtons = `
+                    <button type="button" onclick="updateBookingStatus('${b.id}', 'WAITING')" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-[11px] transition cursor-pointer">
+                        예약 복구
+                    </button>
+                    <button type="button" onclick="deleteSingleBooking('${b.id}')" title="영구 삭제" class="px-3 py-2 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-rose-300 text-[11px] transition cursor-pointer">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                `;
+            }
+
+            const leaderFullDisplay = formatLeaderDisplay(b, false);
+            const safeLeaderArg = leaderFullDisplay.replace(/'/g, "\\'");
+
+            return `
+                <div class="p-4 flex flex-col gap-3 transition ${rowBg}">
+                    <div class="flex items-start gap-3">
+                        <div class="w-14 h-14 rounded-2xl bg-black/65 border border-amber-200/20 flex flex-col items-center justify-center shrink-0">
+                            <span class="text-[10px] text-slate-400">${slot ? slot.name : ''}</span>
+                            <span class="text-sm font-black text-amber-300">${b.ticketNumber}</span>
+                        </div>
+
+                        <div class="space-y-1.5 flex-1">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="font-bold text-base text-white">${leaderFullDisplay}</span>
+                                <span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/25 text-amber-200 text-xs font-bold">${b.members}명</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                ${statusBadge}
+                                ${timerDisplay}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-amber-200/10">
+                        <button type="button" onclick="copyPhoneAndMessage('${b.phone}', '${safeLeaderArg}')" class="hover:text-amber-300 text-xs text-slate-300 flex items-center gap-1.5 transition cursor-pointer bg-black/45 px-3 py-2 rounded-xl border border-amber-200/15" title="터치 시 호출 문자 복사">
+                            <i class="fa-solid fa-phone text-amber-400"></i>
+                            <span>${b.phone}</span>
+                            <span class="text-[10px] text-amber-300 font-bold ml-1">호출문자 복사</span>
+                        </button>
+
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            ${actionButtons}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateBookingStatus(bookingId, newStatus) {
+            const idx = bookings.findIndex(b => b.id === bookingId);
+            if (idx === -1) return;
+            const booking = bookings[idx];
+
+            if (booking.status === 'CANCELLED' && newStatus === 'WAITING') {
+                if (getActiveBookingCountForSlot(booking.slotId) >= MAX_TEAMS_PER_SLOT) {
+                    showToast('해당 타임은 이미 12팀이 가득 차서 복구할 수 없습니다.', 'error');
+                    return;
+                }
+            }
+
+            if (newStatus === 'PLAYING') {
+                bookings[idx].status = 'PLAYING';
+                bookings[idx].startedAt = Date.now();
+                bookings[idx].completedAt = null;
+                showToast(`[${booking.ticketNumber} ${booking.name}] 탐험대가 과자의 집에 진입했습니다!`, 'info');
+            } else if (newStatus === 'COMPLETED') {
+                const now = Date.now();
+                bookings[idx].status = 'COMPLETED';
+                bookings[idx].completedAt = now;
+                const duration = booking.startedAt ? formatDuration(now - booking.startedAt) : '';
+                showToast(`[${booking.ticketNumber} ${booking.name}] 탐험대 무사 탈출 성공! (${duration})`, 'success');
+            } else if (newStatus === 'CANCELLED') {
+                bookings[idx].status = 'CANCELLED';
+                showToast(`[${booking.ticketNumber} ${booking.name}] 탐험대가 노쇼/취소 처리되었습니다.`, 'error');
+            } else if (newStatus === 'WAITING') {
+                bookings[idx].status = 'WAITING';
+                bookings[idx].startedAt = null;
+                bookings[idx].completedAt = null;
+                showToast(`[${booking.ticketNumber} ${booking.name}] 숲속 대기중 상태로 변경되었습니다.`, 'info');
+            }
+
+            saveBookings();
+            renderAll();
+        }
+
+        function deleteSingleBooking(bookingId) {
+            bookings = bookings.filter(b => b.id !== bookingId);
+            saveBookings();
+            renderAll();
+            showToast('해당 탐험대 기록이 삭제되었습니다.', 'info');
+        }
+
+        function startLiveTimerLoop() {
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                const timerElements = document.querySelectorAll('[data-live-timer]');
+                timerElements.forEach(el => {
+                    const startedAt = parseInt(el.getAttribute('data-live-timer'));
+                    if (startedAt) {
+                        const span = el.querySelector('span');
+                        if (span) span.textContent = formatDuration(Date.now() - startedAt);
+                    }
+                });
+            }, 1000);
+        }
+
+        function formatDuration(ms) {
+            if (!ms || ms < 0) ms = 0;
+            const totalSeconds = Math.floor(ms / 1000);
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            return `${String(minutes).padStart(2, '0')}분 ${String(seconds).padStart(2, '0')}초`;
+        }
+
+        function copyPhoneAndMessage(phone, leaderFullDisplay) {
+            const msg = `[헨젤과 그레텔 : 마녀의 집] ${leaderFullDisplay} 탐험대님, 마녀의 오븐이 달궈졌습니다! 지금 즉시 부스 앞으로 집결해 주세요. (5분 미도착 시 다음 탐험대로 순서가 넘어갑니다)`;
+            const textArea = document.createElement('textarea');
+            textArea.value = msg;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            showToast(`호출 안내 문구(${phone})가 복사되었습니다!`, 'success');
+        }
+
+        // 명시적으로 '샘플 탐험대 추가' 버튼을 눌렀을 때만 실행 (1~2학년, 1~14반, 1~35번 범위)
+        function seedSampleData() {
+            const now = Date.now();
+            const samples = [
+                { id: 'sample_' + (now + 1), ticketNumber: '#1-01', slotId: 1, grade: 1, classNum: 2, studentNum: 7, name: '이그레텔', members: 5, phone: '010-1234-5678', status: 'COMPLETED', createdAt: now + 1, startedAt: now - 900000, completedAt: now - 150000 },
+                { id: 'sample_' + (now + 2), ticketNumber: '#1-02', slotId: 1, grade: 2, classNum: 5, studentNum: 14, name: '박헨젤', members: 4, phone: '010-9876-5432', status: 'PLAYING', createdAt: now + 2, startedAt: now - 420000, completedAt: null },
+                { id: 'sample_' + (now + 3), ticketNumber: '#1-03', slotId: 1, grade: 2, classNum: 14, studentNum: 35, name: '최과자', members: 6, phone: '010-5555-7777', status: 'WAITING', createdAt: now + 3, startedAt: null, completedAt: null },
+                { id: 'sample_' + (now + 4), ticketNumber: '#2-01', slotId: 2, grade: 1, classNum: 8, studentNum: 3, name: '정마녀', members: 3, phone: '010-3333-4444', status: 'WAITING', createdAt: now + 4, startedAt: null, completedAt: null }
+            ];
+
+            bookings.push(...samples);
+            saveBookings();
+            renderAll();
+            showToast('테스트용 샘플 탐험대 4팀이 추가되었습니다.', 'success');
+        }
+
+        function openResetConfirmModal() {
+            const modal = document.getElementById('reset-confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetConfirmModal() {
+            const modal = document.getElementById('reset-confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // 전체 초기화 실행: 저장소를 완전히 비우고 절대 데이터를 재생성하지 않음
+        function executeResetAllData() {
+            bookings = [];
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+                localStorage.setItem(STORAGE_KEY, '[]');
+            } catch (e) { /* 무시 */ }
+
+            closeResetConfirmModal();
+            selectStudentSlot(1);
+            renderAll();
+            showToast('모든 탐험대 데이터가 완전히 초기화되었습니다.', 'info');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            
+            let colors = 'bg-[#17112b]/95 border-amber-300/40 text-amber-100';
+            let icon = '<i class="fa-solid fa-circle-info text-amber-300"></i>';
+
+            if (type === 'success') {
+                colors = 'bg-[#0a221d]/95 border-emerald-400/50 text-emerald-100';
+                icon = '<i class="fa-solid fa-circle-check text-emerald-400"></i>';
+            } else if (type === 'error') {
+                colors = 'bg-[#2a0e19]/95 border-rose-500/60 text-rose-100';
+                icon = '<i class="fa-solid fa-circle-exclamation text-rose-400"></i>';
+            }
+
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-2xl text-xs font-medium flex items-center gap-2.5 transition-all duration-300 backdrop-blur-md ${colors}`;
+            toast.innerHTML = `${icon} <span class="leading-snug">${message}</span>`;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-10px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // 페이지 로드 시 즉시 초기화
+        function bootApp() {
+            loadBookings();
+            selectMemberCount(4);
+            const firstAvailable = SLOTS.find(s => getActiveBookingCountForSlot(s.id) < MAX_TEAMS_PER_SLOT);
+            if (firstAvailable) {
+                selectStudentSlot(firstAvailable.id);
+            }
+            renderAll();
+            startLiveTimerLoop();
+            initForestParticles();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', bootApp);
+        } else {
+            bootApp();
+        }
+    </script>
+</body>
+</html>
